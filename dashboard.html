@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadFlow AI | Monitoring Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900" x-data="dashboard()">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="bg-indigo-600 p-2 rounded-lg text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+            <h1 class="text-xl font-bold tracking-tight">LeadFlow AI <span class="text-slate-400 font-normal">| Dashboard</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1 text-sm text-green-600 font-semibold bg-green-50 px-2 py-1 rounded">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                System Live
+            </span>
+            <button class="text-slate-500 hover:text-slate-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="p-6 max-w-7xl mx-auto">
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <template x-for="stat in stats" :key="stat.label">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-sm font-medium text-slate-500 uppercase tracking-wider" x-text="stat.label"></p>
+                    <p class="text-3xl font-bold mt-1 text-slate-900" x-text="stat.value"></p>
+                    <div class="flex items-center mt-2" :class="stat.trend > 0 ? 'text-green-600' : 'text-red-600'">
+                        <span class="text-sm font-semibold" x-text="(stat.trend > 0 ? '+' : '') + stat.trend + '%'"></span>
+                        <span class="text-xs text-slate-400 ml-2">from last week</span>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Feed -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <h2 class="font-bold text-slate-800">Real-Time Lead Activity</h2>
+                        <button @click="generateLead()" class="text-xs bg-indigo-50 text-indigo-600 font-bold px-3 py-1 rounded hover:bg-indigo-100">Simulate Lead</button>
+                    </div>
+                    <div class="divide-y divide-slate-50 h-[500px] overflow-y-auto">
+                        <template x-for="lead in feed" :key="lead.id">
+                            <div class="p-4 flex gap-4 animate-fadeIn">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between">
+                                        <h3 class="text-sm font-bold" x-text="lead.name"></h3>
+                                        <span class="text-[10px] text-slate-400 font-medium uppercase" x-text="lead.time"></span>
+                                    </div>
+                                    <p class="text-sm text-slate-600 mt-1" x-text="lead.message"></p>
+                                    <div class="mt-2 flex gap-2">
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-tight"
+                                              :class="lead.status === 'Qualified' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'"
+                                              x-text="lead.status"></span>
+                                        <span class="text-[10px] text-slate-400 font-semibold" x-text="lead.source"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Mix -->
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h2 class="font-bold text-slate-800 mb-4">AI Performance</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1 uppercase tracking-wider text-slate-500">
+                                <span>Intent Recognition</span>
+                                <span>98%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2">
+                                <div class="bg-indigo-600 h-2 rounded-full" style="width: 98%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1 uppercase tracking-wider text-slate-500">
+                                <span>Sentiment Accuracy</span>
+                                <span>94%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2">
+                                <div class="bg-indigo-600 h-2 rounded-full" style="width: 94%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1 uppercase tracking-wider text-slate-500">
+                                <span>Booking Completion</span>
+                                <span>82%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2">
+                                <div class="bg-emerald-500 h-2 rounded-full" style="width: 82%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-8 border-t border-slate-100">
+                        <h3 class="font-bold text-slate-800 text-sm">System Health</h3>
+                        <div class="mt-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-600 font-medium">OpenAI API (GPT-4o)</span>
+                                <span class="text-[10px] bg-green-50 text-green-600 px-2 py-0.5 rounded font-bold uppercase">Healthy</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-600 font-medium">Twilio Webhooks</span>
+                                <span class="text-[10px] bg-green-50 text-green-600 px-2 py-0.5 rounded font-bold uppercase">Active</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-600 font-medium">Make.com Worker</span>
+                                <span class="text-[10px] bg-green-50 text-green-600 px-2 py-0.5 rounded font-bold uppercase">Idle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function dashboard() {
+            return {
+                stats: [
+                    { label: 'Leads Processed', value: '1,284', trend: 12 },
+                    { label: 'Active Nurtures', value: '342', trend: 8 },
+                    { label: 'Appts Booked', value: '89', trend: 24 },
+                    { label: 'Projected MRR', value: '$12,450', trend: 15 }
+                ],
+                feed: [
+                    { id: 1, name: 'Sarah Miller', message: 'Interested in the Westside property. Can I tour tomorrow at 2pm?', status: 'Qualified', source: 'Facebook Ads', time: '2m ago' },
+                    { id: 2, name: 'Robert Chen', message: 'Just checking my budget. What is the HOA fee?', status: 'Nurturing', source: 'Zillow', time: '15m ago' },
+                    { id: 3, name: 'John Doe', message: 'Is this still available?', status: 'Nurturing', source: 'Google LSA', time: '1h ago' }
+                ],
+                generateLead() {
+                    const names = ['Emma Watson', 'Liam Neeson', 'Olivia Brown', 'Noah Wilson'];
+                    const messages = [
+                        'Do you accept pets at the downtown loft?',
+                        'I need to move in by next month. Is that possible?',
+                        'What is the credit score requirement?',
+                        'Can I get a video tour of the property?'
+                    ];
+                    const sources = ['Instagram', 'Zillow', 'Direct Search', 'Facebook'];
+                    const statuses = ['Qualified', 'Nurturing'];
+
+                    const newLead = {
+                        id: Date.now(),
+                        name: names[Math.floor(Math.random() * names.length)],
+                        message: messages[Math.floor(Math.random() * messages.length)],
+                        status: statuses[Math.floor(Math.random() * statuses.length)],
+                        source: sources[Math.floor(Math.random() * sources.length)],
+                        time: 'Just now'
+                    };
+
+                    this.feed.unshift(newLead);
+                    if(this.feed.length > 20) this.feed.pop();
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</body>
+</html>

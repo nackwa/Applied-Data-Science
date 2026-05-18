@@ -68,7 +68,20 @@
 *   **Platform Risk:** Reliance on OpenAI. Mitigation: Build logic to switch to Anthropic or Gemini if needed.
 *   **Data Privacy:** Secure client lead data and comply with GDPR/CCPA.
 
-## 10. Weekly Maintenance Checklist
+## 10. Real-Time Monitoring Dashboard
+To maintain oversight, a central dashboard is used to track AI performance and lead status.
+
+**Key Features:**
+*   **Live Feed:** Real-time stream of incoming messages and AI responses.
+*   **Qualification Rate:** Visual tracking of how many leads move from "Nurturing" to "Qualified".
+*   **System Health:** Monitoring of API uptimes (OpenAI, Twilio, Make.com).
+
+**Implementation:**
+1.  **Data Push:** Add a "Webhook" step at the end of the Make.com nurture scenario.
+2.  **Payload:** Send `lead_name`, `message_content`, `ai_status`, and `timestamp` to the dashboard backend.
+3.  **Visualization:** Use the provided `dashboard.html` for a lightweight, client-facing view of the results.
+
+## 11. Weekly Maintenance Checklist
 - [ ] **Log Review:** Audit 10% of AI conversations to ensure accuracy and tone.
 - [ ] **API Monitoring:** Check OpenAI and Twilio balances/usage.
 - [ ] **Client Success:** Review "Appointment Booked" rates for clients; adjust AI prompts if conversion is low.
